@@ -1,70 +1,62 @@
-# Getting Started with Create React App
+# Tech-Cart — Giao diện thương mại điện tử thiết bị số
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Frontend của một nền tảng bán thiết bị công nghệ: duyệt sản phẩm theo biến thể cấu hình,
+giỏ hàng, thanh toán Stripe, và khu vực quản trị cho nhân viên / admin.
 
-## Available Scripts
+> Repo này chứa **tầng giao diện**. Backend REST API nằm ở dịch vụ riêng, cấu hình qua
+> biến môi trường `REACT_APP_API_URL`.
 
-In the project directory, you can run:
+## Công nghệ
 
-### `npm start`
+| Mảng | Thư viện |
+|---|---|
+| UI | React 19, React Router 7, Bootstrap 5, AOS |
+| Thanh toán | `@stripe/stripe-js` |
+| Trạng thái | React Context API |
+| Biểu đồ | Chart.js + react-chartjs-2 |
+| Đa ngôn ngữ | JSON locales (`vi`, `en`) |
+| Chống bot | `react-google-recaptcha` |
+| Xuất báo cáo | `xlsx` |
+| Triển khai | Docker + nginx |
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Cấu trúc
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+```
+src/
+├── pages/          Home, Products, Detail, Cart, Checkout,
+│                   my-orders, admin, nhanvien, About, Contact
+├── context/        AuthContext, CartContext, OrderContext,
+│                   BadgeContext, LanguageContext
+├── components/     Navbar, Footer, LanguageSwitcher
+└── locales/        vi.json, en.json
+```
 
-### `npm test`
+State được tách theo **Context** thay vì dồn vào một store chung: giỏ hàng, phiên đăng nhập,
+đơn hàng và ngôn ngữ độc lập nhau, nên thay đổi một mảng không kéo theo render lại toàn bộ cây.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Phân quyền giao diện
 
-### `npm run build`
+Ba nhóm người dùng có luồng riêng:
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+- **Khách hàng** — duyệt, lọc theo cấu hình, giỏ hàng, thanh toán, theo dõi đơn (`my-orders`)
+- **Nhân viên** (`nhanvien`) — xử lý đơn hàng
+- **Quản trị** (`admin`) — thống kê doanh thu bằng Chart.js, xuất báo cáo Excel
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Chạy local
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+```bash
+npm install
+cp .env.example .env     # điền REACT_APP_API_URL và khoá Stripe publishable
+npm start                # http://localhost:3000
+```
 
-### `npm run eject`
+Chạy bằng Docker:
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+```bash
+docker compose up -d     # nginx phục vụ bản build tĩnh
+```
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## Biến môi trường
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Xem [`.env.example`](.env.example). Chỉ dùng khoá Stripe **publishable** (`pk_...`) ở
+frontend — khoá secret (`sk_...`) phải nằm ở backend, không bao giờ đưa vào bundle trình duyệt.
